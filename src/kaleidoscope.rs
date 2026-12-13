@@ -11,15 +11,33 @@ struct App {
     tick: u64,
 }
 
-fn pixel(x: f64, y: f64, tick: u64) -> Color {
+fn pixel(dx: f64, dy: f64, tick: u64) -> Color {
     let time = tick as f64 * 0.05;
-    let radius = (x * x + y * y).sqrt();
+    let radius = (dx * dx + dy * dy).sqrt();
 
-    let hue = radius * 0.2 - time * 0.1;
+    let angle = dy.atan2(dx) + time * 0.1;
+    let slice = TAU / 8.0;
+    let folded = (angle.rem_euclid(slice) - slice / 2.0).abs();
 
-    let red = 0.5 + 0.5 * (TAU * hue).cos();
-    let green = 0.5 + 0.5 * (TAU * (hue + 0.33)).cos();
-    let blue = 0.5 + 0.5 * (TAU * (hue + 0.67)).cos();
+    let x = radius * folded.cos();
+    let y = radius * folded.sin();
+
+    let u = x * 0.16 + time * 0.31;
+    let v = y * 0.16 + (time * 0.23).sin() * 2.0;
+
+    let u2 = u + (v * 1.7 + time * 0.4).sin() * 1.2;
+    let v2 = v + (u * 1.3 - time * 0.3).sin() * 1.2;
+
+    let beads = (u2 * 2.6).sin() * (v2 * 2.6).sin();
+    let shade = 0.5 + 0.5 * ((u2 - v2) * 1.9).sin();
+    let light = (beads.abs() * 3.0).min(1.0) * (0.45 + 0.55 * shade);
+
+    let hue = (u2.sin() + (v2 * 1.3).sin() + ((u2 + v2) * 0.7).sin()) * 0.2 + radius * 0.008
+        - time * 0.02;
+
+    let red = 0.5 + 0.5 * (TAU * hue).cos() * light;
+    let green = 0.5 + 0.5 * (TAU * (hue + 0.33)).cos() * light;
+    let blue = 0.5 + 0.5 * (TAU * (hue + 0.67)).cos() * light;
 
     Color::Rgb(
         (red * 255.0) as u8,
