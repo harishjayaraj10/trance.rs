@@ -1,5 +1,6 @@
 mod kaleidoscope;
 
+use ratatui::DefaultTerminal;
 use ratatui::Frame;
 use ratatui::crossterm::event::{self, Event, KeyCode};
 use ratatui::layout::{Alignment, Constraint, Layout};
@@ -40,9 +41,7 @@ fn draw(frame: &mut Frame, app: &mut App) {
     frame.render_widget(footer_block, footer);
 }
 
-fn main() -> std::io::Result<()> {
-    let mut terminal = ratatui::init();
-
+fn run(terminal: &mut DefaultTerminal) -> std::io::Result<()> {
     let mut app = App {
         running: true,
         list_state: ListState::default().with_selected(Some(0)),
@@ -56,7 +55,7 @@ fn main() -> std::io::Result<()> {
                 KeyCode::Down | KeyCode::Char('j') => app.list_state.select_next(),
                 KeyCode::Char('q') | KeyCode::Esc => app.running = false,
                 KeyCode::Enter => match app.list_state.selected() {
-                    Some(0) => kaleidoscope::run(&mut terminal)?,
+                    Some(0) => kaleidoscope::run(terminal)?,
                     _ => {}
                 },
                 _ => {}
@@ -64,6 +63,12 @@ fn main() -> std::io::Result<()> {
         }
     }
 
-    ratatui::restore();
     Ok(())
+}
+
+fn main() -> std::io::Result<()> {
+    let mut terminal = ratatui::init();
+    let result = run(&mut terminal);
+    ratatui::restore();
+    result
 }
