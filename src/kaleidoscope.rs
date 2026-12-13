@@ -1,3 +1,4 @@
+use std::f64::consts::TAU;
 use std::time::Duration;
 
 use ratatui::DefaultTerminal;
@@ -11,9 +12,20 @@ struct App {
 }
 
 fn pixel(x: f64, y: f64, tick: u64) -> Color {
-    let wave = ((x + y) * 0.1 + tick as f64 * 0.1).sin();
-    let value = (wave + 1.0) / 2.0;
-    Color::Rgb((value * 255.0) as u8, 0, 80)
+    let time = tick as f64 * 0.05;
+    let radius = (x * x + y * y).sqrt();
+
+    let hue = radius * 0.2 - time * 0.1;
+
+    let red = 0.5 + 0.5 * (TAU * hue).cos();
+    let green = 0.5 + 0.5 * (TAU * (hue + 0.33)).cos();
+    let blue = 0.5 + 0.5 * (TAU * (hue + 0.67)).cos();
+
+    Color::Rgb(
+        (red * 255.0) as u8,
+        (green * 255.0) as u8,
+        (blue * 255.0) as u8,
+    )
 }
 
 fn draw(frame: &mut Frame, app: &App) {
@@ -22,8 +34,11 @@ fn draw(frame: &mut Frame, app: &App) {
 
     for y in area.top()..area.bottom() {
         for x in area.left()..area.right() {
-            let top = pixel(x as f64, y as f64 * 2.0, app.tick);
-            let bottom = pixel(x as f64, y as f64 * 2.0 + 1.0, app.tick);
+            let dx = x as f64 - area.width as f64 / 2.0;
+            let dy = y as f64 * 2.0 - area.height as f64;
+
+            let top = pixel(dx, dy, app.tick);
+            let bottom = pixel(dx, dy + 1.0, app.tick);
             buffer[(x, y)].set_char('▀').set_fg(top).set_bg(bottom);
         }
     }
