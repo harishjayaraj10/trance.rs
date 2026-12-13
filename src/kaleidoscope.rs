@@ -14,7 +14,7 @@ struct App {
     slices: f64,
 }
 
-fn pixel(dx: f64, dy: f64, time: f64, slices: f64) -> Color {
+pub fn pixel(dx: f64, dy: f64, time: f64, slices: f64) -> (Color, f64) {
     let radius = (dx * dx + dy * dy).sqrt();
 
     let angle = dy.atan2(dx) + time * 0.1;
@@ -41,11 +41,13 @@ fn pixel(dx: f64, dy: f64, time: f64, slices: f64) -> Color {
     let green = (0.5 + 0.5 * (TAU * (hue + 0.33)).cos()) * light;
     let blue = (0.5 + 0.5 * (TAU * (hue + 0.67)).cos()) * light;
 
-    Color::Rgb(
+    let color = Color::Rgb(
         (red * 255.0) as u8,
         (green * 255.0) as u8,
         (blue * 255.0) as u8,
-    )
+    );
+
+    (color, light)
 }
 
 fn draw(frame: &mut Frame, app: &App) {
@@ -57,8 +59,8 @@ fn draw(frame: &mut Frame, app: &App) {
             let dx = x as f64 - area.width as f64 / 2.0;
             let dy = y as f64 * 2.0 - area.height as f64;
 
-            let top = pixel(dx, dy, app.time, app.slices);
-            let bottom = pixel(dx, dy + 1.0, app.time, app.slices);
+            let (top, _) = pixel(dx, dy, app.time, app.slices);
+            let (bottom, _) = pixel(dx, dy + 1.0, app.time, app.slices);
             buffer[(x, y)].set_char('▀').set_fg(top).set_bg(bottom);
         }
     }

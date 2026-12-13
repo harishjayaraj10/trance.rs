@@ -1,3 +1,4 @@
+mod kaleido_ascii;
 mod kaleidoscope;
 
 use ratatui::DefaultTerminal;
@@ -18,7 +19,7 @@ fn draw(frame: &mut Frame, app: &mut App) {
         .block(title_block)
         .centered();
 
-    let items = ["1-Kaleidoscope"];
+    let items = ["1-Kaleidoscope", "2-Kaleidoscope Ascii"];
     let list = List::new(items)
         .block(Block::bordered().title("Trance Viz List"))
         .highlight_symbol("=> ")
@@ -56,6 +57,7 @@ fn run(terminal: &mut DefaultTerminal) -> std::io::Result<()> {
                 KeyCode::Char('q') | KeyCode::Esc => app.running = false,
                 KeyCode::Enter => match app.list_state.selected() {
                     Some(0) => kaleidoscope::run(terminal)?,
+                    Some(1) => kaleido_ascii::run(terminal)?,
                     _ => {}
                 },
                 _ => {}
