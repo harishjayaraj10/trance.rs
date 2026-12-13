@@ -9,14 +9,15 @@ use ratatui::style::Color;
 struct App {
     running: bool,
     tick: u64,
+    slices: f64,
 }
 
-fn pixel(dx: f64, dy: f64, tick: u64) -> Color {
+fn pixel(dx: f64, dy: f64, tick: u64, slices: f64) -> Color {
     let time = tick as f64 * 0.05;
     let radius = (dx * dx + dy * dy).sqrt();
 
     let angle = dy.atan2(dx) + time * 0.1;
-    let slice = TAU / 8.0;
+    let slice = TAU / slices;
     let folded = (angle.rem_euclid(slice) - slice / 2.0).abs();
 
     let x = radius * folded.cos();
@@ -55,8 +56,8 @@ fn draw(frame: &mut Frame, app: &App) {
             let dx = x as f64 - area.width as f64 / 2.0;
             let dy = y as f64 * 2.0 - area.height as f64;
 
-            let top = pixel(dx, dy, app.tick);
-            let bottom = pixel(dx, dy + 1.0, app.tick);
+            let top = pixel(dx, dy, app.tick, app.slices);
+            let bottom = pixel(dx, dy + 1.0, app.tick, app.slices);
             buffer[(x, y)].set_char('▀').set_fg(top).set_bg(bottom);
         }
     }
@@ -66,6 +67,7 @@ pub fn run(terminal: &mut DefaultTerminal) -> std::io::Result<()> {
     let mut app = App {
         running: true,
         tick: 0,
+        slices: 8.0,
     };
 
     while app.running {
@@ -74,6 +76,8 @@ pub fn run(terminal: &mut DefaultTerminal) -> std::io::Result<()> {
             if let Event::Key(key) = event::read()? {
                 match key.code {
                     KeyCode::Char('q') | KeyCode::Esc => app.running = false,
+                    KeyCode::Right => app.slices += 1.0,
+                    KeyCode::Left => app.slices -= 1.0,
                     _ => {}
                 }
             }
