@@ -18,7 +18,7 @@ fn draw(frame: &mut Frame, app: &mut App) {
         .block(title_block)
         .centered();
 
-    let items = ["1/ Kaleidoscope"];
+    let items = ["1-Kaleidoscope"];
     let list = List::new(items)
         .block(Block::bordered().title("Trance Viz List"))
         .highlight_symbol("=> ")
