@@ -35,9 +35,9 @@ fn pixel(dx: f64, dy: f64, tick: u64) -> Color {
     let hue = (u2.sin() + (v2 * 1.3).sin() + ((u2 + v2) * 0.7).sin()) * 0.2 + radius * 0.008
         - time * 0.02;
 
-    let red = 0.5 + 0.5 * (TAU * hue).cos() * light;
-    let green = 0.5 + 0.5 * (TAU * (hue + 0.33)).cos() * light;
-    let blue = 0.5 + 0.5 * (TAU * (hue + 0.67)).cos() * light;
+    let red = (0.5 + 0.5 * (TAU * hue).cos()) * light;
+    let green = (0.5 + 0.5 * (TAU * (hue + 0.33)).cos()) * light;
+    let blue = (0.5 + 0.5 * (TAU * (hue + 0.67)).cos()) * light;
 
     Color::Rgb(
         (red * 255.0) as u8,
