@@ -8,12 +8,13 @@ use ratatui::style::Color;
 
 struct App {
     running: bool,
-    tick: u64,
+    time: f64,
+    speed: f64,
+    paused: bool,
     slices: f64,
 }
 
-fn pixel(dx: f64, dy: f64, tick: u64, slices: f64) -> Color {
-    let time = tick as f64 * 0.05;
+fn pixel(dx: f64, dy: f64, time: f64, slices: f64) -> Color {
     let radius = (dx * dx + dy * dy).sqrt();
 
     let angle = dy.atan2(dx) + time * 0.1;
@@ -56,8 +57,8 @@ fn draw(frame: &mut Frame, app: &App) {
             let dx = x as f64 - area.width as f64 / 2.0;
             let dy = y as f64 * 2.0 - area.height as f64;
 
-            let top = pixel(dx, dy, app.tick, app.slices);
-            let bottom = pixel(dx, dy + 1.0, app.tick, app.slices);
+            let top = pixel(dx, dy, app.time, app.slices);
+            let bottom = pixel(dx, dy + 1.0, app.time, app.slices);
             buffer[(x, y)].set_char('▀').set_fg(top).set_bg(bottom);
         }
     }
@@ -66,7 +67,9 @@ fn draw(frame: &mut Frame, app: &App) {
 pub fn run(terminal: &mut DefaultTerminal) -> std::io::Result<()> {
     let mut app = App {
         running: true,
-        tick: 0,
+        time: 0.0,
+        speed: 1.0,
+        paused: false,
         slices: 8.0,
     };
 
@@ -78,11 +81,16 @@ pub fn run(terminal: &mut DefaultTerminal) -> std::io::Result<()> {
                     KeyCode::Char('q') | KeyCode::Esc => app.running = false,
                     KeyCode::Right => app.slices += 1.0,
                     KeyCode::Left => app.slices -= 1.0,
+                    KeyCode::Up => app.speed += 0.25,
+                    KeyCode::Down => app.speed = (app.speed - 0.25).max(0.0),
+                    KeyCode::Char(' ') => app.paused = !app.paused,
                     _ => {}
                 }
             }
         }
-        app.tick += 1;
+        if !app.paused {
+            app.time += 0.05 * app.speed;
+        }
     }
     Ok(())
 }
