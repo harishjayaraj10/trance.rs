@@ -1,2 +1,2 @@
-# pattern.rs
+# trance.rs
 Beautiful patterns
