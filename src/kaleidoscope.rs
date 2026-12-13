@@ -10,16 +10,21 @@ struct App {
     tick: u64,
 }
 
+fn pixel(x: f64, y: f64, tick: u64) -> Color {
+    let wave = ((x + y) * 0.1 + tick as f64 * 0.1).sin();
+    let value = (wave + 1.0) / 2.0;
+    Color::Rgb((value * 255.0) as u8, 0, 80)
+}
+
 fn draw(frame: &mut Frame, app: &App) {
     let area = frame.area();
     let buffer = frame.buffer_mut();
 
     for y in area.top()..area.bottom() {
         for x in area.left()..area.right() {
-            let wave = (x as f64 * 0.1 + app.tick as f64 * 0.1).sin();
-            let value = (wave + 1.0) / 2.0;
-            let color = Color::Rgb((value * 255.0) as u8, 0, 80);
-            buffer[(x, y)].set_char(' ').set_bg(color);
+            let top = pixel(x as f64, y as f64 * 2.0, app.tick);
+            let bottom = pixel(x as f64, y as f64 * 2.0 + 1.0, app.tick);
+            buffer[(x, y)].set_char('▀').set_fg(top).set_bg(bottom);
         }
     }
 }
